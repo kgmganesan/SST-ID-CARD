@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>தமிழ்நாடு திருக்கோவில் பாதுகாப்பு கூட்டமைப்பு - ID & Visiting Card Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700;800&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --maroon: #6e0d0d;
+    --dark-maroon: #4a0606;
+    --saffron: #ea580c;
+    --gold: #d97706;
+    --light-gold: #fef3c7;
+    --cream: #fffdf7;
+    --text-dark: #1f2937;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans Tamil', 'Poppins', sans-serif;
+    background: #f1f5f9;
+    color: var(--text-dark);
+    padding: 20px;
+  }
+
+  .app-header {
+    background: linear-gradient(135deg, var(--dark-maroon), var(--maroon), var(--saffron));
+    color: #fff;
+    padding: 18px 24px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .app-header h1 { font-size: 20px; font-weight: 800; }
+  .app-header p { font-size: 13px; color: #fde68a; }
+
+  .container {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1024px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  /* Control Form Panel */
+  .form-panel {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    border-top: 4px solid var(--saffron);
+  }
+  .form-panel h2 {
+    font-size: 16px;
+    color: var(--maroon);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .form-group { margin-bottom: 10px; }
+  .form-group.full { grid-column: span 2; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #334155;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: var(--saffron);
+    box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15);
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .btn {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.2s;
+  }
+  .btn-print {
+    background: linear-gradient(135deg, var(--maroon), var(--saffron));
+    color: #fff;
+  }
+  .btn-print:hover { opacity: 0.92; }
+  .btn-reset {
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  /* Preview Area */
+  .preview-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+  }
+  .section-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--maroon);
+    background: #fff;
+    padding: 6px 16px;
+    border-radius: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    margin-bottom: 10px;
+    display: inline-block;
+  }
+
+  .id-cards-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: center;
+  }
+
+  /* Standard CR80 Portrait ID Card (54mm x 86mm scaled 1.5x for sharp screen/print = 306px x 486px) */
+  .id-card {
+    width: 320px;
+    height: 505px;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    border: 2px solid var(--maroon);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Gopuram Watermark SVG Background */
+  .gopuram-bg {
+    position: absolute;
+    top: 54%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 220px;
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ID Card Header */
+  .id-header {
+    background: linear-gradient(135deg, var(--dark-maroon) 0%, var(--maroon) 65%, var(--saffron) 100%);
+    color: #fff;
+    padding: 10px 10px 8px;
+    text-align: center;
+    border-bottom: 3px solid #f59e0b;
+    position: relative;
+    z-index: 1;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+  }
+  .emblem-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fef08a, #f97316, #7c2d12);
+    border: 2px solid #fde047;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    overflow: hidden;
+  }
+  .emblem-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .emblem-om {
+    font-size: 22px;
+    font-weight: 800;
+    color: #991b1b;
+    line-height: 1;
+  }
+  .emblem-sub {
+    font-size: 6px;
+    font-weight: 800;
+    color: #fff;
+    background: #7f1d1d;
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-top: 2px;
+  }
+  .org-title-box h3 {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #fde047;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  }
+  .org-title-box .promoted {
+    font-size: 8.5px;
+    color: #fff;
+    margin-top: 3px;
+    line-height: 1.2;
+  }
+  .org-title-box .promoted strong {
+    font-size: 9.5px;
+    color: #fef08a;
+    display: block;
+  }
+  .reg-badge {
+    background: rgba(0,0,0,0.3);
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 5px;
+    display: inline-block;
+    color: #fde68a;
+    border: 1px solid rgba(253, 224, 71, 0.4);
+  }
+
+  /* Ribbon */
+  .id-ribbon {
+    background: var(--saffron);
+    color: #fff;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 0;
+    letter-spacing: 0.4px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Level Color Bar */
+  .level-strip {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 6px;
+    background: #fef3c7;
+    color: var(--maroon);
+    border-bottom: 1px solid #f59e0b;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Front Body */
+  .id-body {
+    padding: 8px 12px 4px;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .photo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .photo-box {
+    width: 82px;
+    height: 98px;
+    border: 2px solid var(--maroon);
+    border-radius: 6px;
+    background: #f8fafc;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #64748b;
+    text-align: center;
+  }
+  .photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .official-seal {
+    position: absolute;
+    bottom: 24px;
+    left: 62px;
+    width: 48px;
+    height: 48px;
+    border: 1.5px dashed rgba(110, 13, 13, 0.75);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 6px;
+    font-weight: 800;
+    color: rgba(110, 13, 13, 0.85);
+    transform: rotate(-15deg);
+    background: rgba(255, 255, 255, 0.45);
+    pointer-events: none;
+    line-height: 1.1;
+  }
+
+  .primary-info {
+    flex: 1;
+  }
+  .id-no-tag {
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--maroon);
+    padding: 2px 7px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+  .member-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.25;
+    margin-bottom: 3px;
+  }
+  .member-poruppu {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--saffron);
+    line-height: 1.25;
+  }
+  .member-mavattam {
+    font-size: 11px;
+    font-weight: 700;
+    color: #374151;
+    margin-top: 2px;
+  }
+
+  .details-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    margin-top: 2px;
+  }
+  .details-table td {
+    padding: 3px 2px;
+    vertical-align: top;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+  .details-table td.lbl {
+    font-weight: 700;
+    color: #475569;
+    width: 44%;
+  }
+  .details-table td.val {
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .blood-badge {
+    background: #dc2626;
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+
+  /* Signatures Row */
+  .sign-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 6px 12px 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .sign-box {
+    text-align: center;
+    width: 45%;
+  }
+  .sign-img-area {
+    height: 28px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sign-img-area img {
+    max-height: 26px;
+    max-width: 100%;
+  }
+  .script-sign {
+    font-family: 'Brush Script MT', cursive;
+    font-size: 15px;
+    color: #1e3a8a;
+  }
+  .sign-line {
+    border-top: 1px solid #334155;
+    font-size: 8.5px;
+    font-weight: 700;
+    padding-top: 2px;
+    color: #1e293b;
+  }
+
+  .id-footer {
+    background: var(--dark-maroon);
+    color: #fde68a;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 5px 8px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* BACK SIDE SPECIFIC */
+  .back-body {
+    padding: 10px 12px;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .back-field {
+    margin-bottom: 6px;
+    font-size: 10.5px;
+  }
+  .back-field strong {
+    color: var(--maroon);
+    display: block;
+    font-size: 10px;
+  }
+  .back-field span {
+    font-weight: 600;
+    color: #111827;
+    line-height: 1.3;
+    display: block;
+  }
+  .emergency-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 3px solid #dc2626;
+    padding: 5px 8px;
+    border-radius: 5px;
+    margin-bottom: 6px;
+  }
+  .emergency-box strong {
+    color: #b91c1c;
+    font-size: 9.5px;
+  }
+  .emergency-box span {
+    font-size: 11px;
+    font-weight: 800;
+    color: #7f1d1d;
+  }
+
+  .terms-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .terms-box h4 {
+    font-size: 9.5px;
+    color: var(--maroon);
+    margin-bottom: 3px;
+    border-bottom: 1px solid #fde68a;
+    padding-bottom: 2px;
+  }
+  .terms-box ol {
+    padding-left: 14px;
+    font-size: 8.5px;
+    line-height: 1.35;
+    color: #374151;
+    font-weight: 600;
+  }
+
+  .qr-office-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 6px;
+    border-radius: 6px;
+  }
+  #qrcode {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    background: #fff;
+    padding: 2px;
+  }
+  .office-info {
+    font-size: 8.5px;
+    line-height: 1.3;
+    color: #1e293b;
+  }
+  .office-info strong {
+    color: var(--maroon);
+    font-size: 9px;
+    display: block;
+  }
+
+  /* VISITING CARD (89mm x 54mm scaled = 450px x 270px) */
+  .visiting-card {
+    width: 460px;
+    height: 275px;
+    background: linear-gradient(135deg, #fffdf9 0%, #fef3c7 100%);
+    border: 2px solid var(--maroon);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .vc-top-bar {
+    height: 8px;
+    background: linear-gradient(90deg, var(--maroon), var(--saffron), #f59e0b);
+  }
+  .vc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px 6px;
+    border-bottom: 1.5px solid rgba(110, 13, 13, 0.2);
+    position: relative;
+    z-index: 1;
+  }
+  .vc-title h3 {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--maroon);
+    line-height: 1.2;
+  }
+  .vc-title p {
+    font-size: 9.5px;
+    color: #374151;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .vc-title p span {
+    color: var(--saffron);
+  }
+
+  .vc-body {
+    padding: 10px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+  }
+  .vc-person h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 2px;
+  }
+  .vc-person .vc-desig {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--saffron);
+    padding: 2px 10px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+  .vc-person .vc-dist {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--maroon);
+    margin-bottom: 6px;
+  }
+  .vc-contact {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.45;
+  }
+
+  .vc-gopuram {
+    position: absolute;
+    right: 12px;
+    bottom: 28px;
+    width: 115px;
+    opacity: 0.14;
+    pointer-events: none;
+  }
+
+  .vc-footer {
+    background: var(--dark-maroon);
+    color: #fde68a;
+    padding: 6px 14px;
+    font-size: 9.5px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* PRINT STYLES */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .app-header, .form-panel, .section-label { display: none !important; }
+    .container { display: block; }
+    .preview-panel { gap: 20px; }
+    .id-card, .visiting-card {
+      box-shadow: none;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <h1>தமிழ்நாடு திருக்கோவில் பாதுகாப்பு கூட்டமைப்பு</h1>
+    <p>Promoted by: <strong>சனாதன சேவா அறக்கட்டளை</strong> (Reg No: BKNO:IV/18/2026) — Official ID & Visiting Card Generator</p>
+  </div>
+</div>
+
+<div class="container">
+  <!-- INPUT FORM -->
+  <div class="form-panel">
+    <h2>உறுப்பினர் விவரங்கள் / Member Details</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>உறுப்பினர் புகைப்படம் / Photo</label>
+        <input type="file" id="inPhoto" accept="image/*" onchange="loadImage(event, 'prevPhoto')">
+      </div>
+      <div class="form-group">
+        <label>அடையாள எண் / ID No</label>
+        <input type="text" id="inIdNo" value="TNTPC-MDU-2026-001" oninput="updateCards()">
+      </div>
+
+      <div class="form-group full">
+        <label>பெயர் / Full Name</label>
+        <input type="text" id="inName" value="KGM N. கணேசன் (KGM N. Ganesan)" oninput="updateCards()">
+      </div>
+
+      <div class="form-group">
+        <label>பொறுப்பு நிலை / Committee Level</label>
+        <select id="inLevel" onchange="updateCards()">
+          <option value="மாவட்ட பொறுப்பு (District)">மாவட்ட பொறுப்பு (District)</option>
+          <option value="நகர பொறுப்பு (Town/City)">நகர பொறுப்பு (Town/City)</option>
+          <option value="ஒன்றிய பொறுப்பு (Union)">ஒன்றிய பொறுப்பு (Union)</option>
+          <option value="கிளை பொறுப்பு (Branch)">கிளை பொறுப்பு (Branch)</option>
+          <option value="மாநில பொறுப்பு (State)">மாநில பொறுப்பு (State)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>பதவி / Designation (Poruppu)</label>
+        <input type="text" id="inPoruppu" value="மாவட்ட அமைப்பாளர்" oninput="updateCards()">
+      </div>
+
+      <div class="form-group">
+        <label>மாவட்டம் / District (Mavattam)</label>
+        <input type="text" id="inMavattam" value="மதுரை (Madurai)" oninput="updateCards()">
+      </div>
+
+      <div class="form-group">
+        <label>பகுதி / Area (நகரம் / ஒன்றியம் / கிளை)</label>
+        <input type="text" id="inArea" value="திருவேடகம் / சமயநல்லூர்" oninput="updateCards()">
+      </div>
+
+      <div class="form-group">
+        <label>பிறந்த தேதி / DOB</label>
+        <input type="text" id="inDob" value="20-04-1991" oninput="updateCards()">
+      </div>
+
+      <div class="form-group">
+        <label>வயது / Age</label>
+        <input type="text" id="inAge" value="35" oninput="updateCards()">
+      </div>
+
+      <div class="form-group">
+        <label>இரத்த வகை / Blood Group</label>
+        <select id="inBlood" onchange="updateCards()">
+          <option value="O+ve">O+ve</option>
+          <option value="O-ve">O-ve</option>
+          <option value="A+ve">A+ve</option>
+          <option value="A-ve">A-ve</option>
+          <option value="B+ve">B+ve</option>
+          <option value="B-ve">B-ve</option>
+          <option value="AB+ve">AB+ve</option>
+          <option value="AB-ve">AB-ve</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>செல்லுபடியாகும் காலம் / Valid Upto</label>
+        <input type="text" id="inValid" value="31-12-2028" oninput="updateCards()">
+      </div>
+
+      <div class="form-group">
+        <label>தொடர்பு எண் / Contact No</label>
+        <input type="text" id="inMobile" value="9842222718" oninput="updateCards()">
+      </div>
+
+      <div class="form-group">
+        <label>அவசர தொடர்பு / Emergency No</label>
+        <input type="text" id="inEmergency" value="9842222718" oninput="updateCards()">
+      </div>
+
+      <div class="form-group full">
+        <label>உறுப்பினர் முகவரி / Member Address</label>
+        <textarea id="inAddress" rows="2" oninput="updateCards()">தச்சம்பத்து, திருவேடகம், சமயநல்லூர் அருகில், மதுரை மாவட்டம் - 625234</textarea>
+      </div>
+
+      <div class="form-group">
+        <label>உறுப்பினர் கையொப்பம் (Optional Image)</label>
+        <input type="file" accept="image/*" onchange="loadSign(event, 'memSignBox')">
+      </div>
+
+      <div class="form-group">
+        <label>நிர்வாகி கையொப்பம் (Optional Image)</label>
+        <input type="file" accept="image/*" onchange="loadSign(event, 'authSignBox')">
+      </div>
+
+      <div class="form-group full">
+        <label>Custom Logo Image (Optional - replaces default emblem)</label>
+        <input type="file" accept="image/*" onchange="loadLogo(event)">
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <button class="btn btn-reset" onclick="resetForm()">🔄 New Member</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW PANEL -->
+  <div class="preview-panel">
+    <div>
+      <div style="text-align:center;"><span class="section-label">1. அடையாள அட்டை (ID Card — Front & Back)</span></div>
+      <div class="id-cards-wrapper">
+        
+        <!-- ID CARD FRONT -->
+        <div class="id-card">
+          <!-- Temple Gopuram Watermark -->
+          <svg class="gopuram-bg" viewBox="0 0 200 260" fill="#6e0d0d">
+            <rect x="75" y="10" width="50" height="15"/>
+            <polygon points="70,25 130,25 140,55 60,55"/>
+            <polygon points="55,58 145,58 155,95 45,95"/>
+            <polygon points="40,98 160,98 170,140 30,140"/>
+            <polygon points="25,143 175,143 185,190 15,190"/>
+            <rect x="10" y="193" width="180" height="60"/>
+            <rect x="82" y="205" width="36" height="48" fill="#fff"/>
+          </svg>
+
+          <div>
+            <div class="id-header">
+              <div class="header-top">
+                <div class="emblem-circle logo-slot">
+                  <span class="emblem-om">ॐ</span>
+                  <span class="emblem-sub">தி.தி.பா.கூ</span>
+                </div>
+                <div class="org-title-box">
+                  <h3>தமிழ்நாடு திருக்கோவில் பாதுகாப்பு கூட்டமைப்பு</h3>
+                  <div class="promoted">Promoted by <strong>சனாதன சேவா அறக்கட்டளை</strong></div>
+                </div>
+              </div>
+              <div class="reg-badge">Reg No: BKNO:IV/18/2026</div>
+            </div>
+
+            <div class="id-ribbon">உறுப்பினர் அடையாள அட்டை / IDENTITY CARD</div>
+            <div class="level-strip" id="outLevel">மாவட்ட பொறுப்பு (District)</div>
+
+            <div class="id-body">
+              <div class="photo-row">
+                <div class="photo-box">
+                  <img id="prevPhoto" src="" style="display:none;" alt="Member Photo">
+                  <span id="photoPlaceholder">உறுப்பினர்<br>புகைப்படம்<br>(Photo)</span>
+                </div>
+                <div class="official-seal">தமிழ்நாடு<br>திருக்கோவில்<br>பாதுகாப்பு<br>கூட்டமைப்பு</div>
+
+                <div class="primary-info">
+                  <div class="id-no-tag" id="outIdNo">ID: TNTPC-MDU-2026-001</div>
+                  <div class="member-name" id="outName">KGM N. கணேசன் (KGM N. Ganesan)</div>
+                  <div class="member-poruppu" id="outPoruppu">மாவட்ட அமைப்பாளர்</div>
+                  <div class="member-mavattam" id="outMavattam">மாவட்டம்: மதுரை (Madurai)</div>
+                </div>
+              </div>
+
+              <table class="details-table">
+                <tr>
+                  <td class="lbl">பகுதி / Area :</td>
+                  <td class="val" id="outArea">திருவேடகம் / சமயநல்லூர்</td>
+                </tr>
+                <tr>
+                  <td class="lbl">பிறந்த தேதி & வயது :</td>
+                  <td class="val" id="outDobAge">20-04-1991 (வயது: 35)</td>
+                </tr>
+                <tr>
+                  <td class="lbl">இரத்த வகை / Blood :</td>
+                  <td class="val"><span class="blood-badge" id="outBlood">O+ve</span></td>
+                </tr>
+                <tr>
+                  <td class="lbl">தொடர்பு எண் / Cell :</td>
+                  <td class="val" id="outMobileFront">9842222718</td>
+                </tr>
+                <tr>
+                  <td class="lbl">செல்லுபடியாகும் காலம் :</td>
+                  <td class="val" id="outValid" style="color:#b91c1c;">31-12-2028</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="sign-row">
+              <div class="sign-box">
+                <div class="sign-img-area" id="memSignBox"></div>
+                <div class="sign-line">உறுப்பினர் கையொப்பம்<br>Member Signature</div>
+              </div>
+              <div class="sign-box">
+                <div class="sign-img-area" id="authSignBox">
+                  <span class="script-sign">Managing Trustee</span>
+                </div>
+                <div class="sign-line">நிர்வாக அறங்காவலர் கையொப்பம்<br>Authorized Signatory</div>
+              </div>
+            </div>
+            <div class="id-footer">
+              தலைமை அலுவலகம்: 3/29A, மெயின் ரோடு, திருவேடகம், மதுரை - 625234
+            </div>
+          </div>
+        </div>
+
+        <!-- ID CARD BACK -->
+        <div class="id-card">
+          <svg class="gopuram-bg" viewBox="0 0 200 260" fill="#6e0d0d">
+            <rect x="75" y="10" width="50" height="15"/>
+            <polygon points="70,25 130,25 140,55 60,55"/>
+            <polygon points="55,58 145,58 155,95 45,95"/>
+            <polygon points="40,98 160,98 170,140 30,140"/>
+            <polygon points="25,143 175,143 185,190 15,190"/>
+            <rect x="10" y="193" width="180" height="60"/>
+            <rect x="82" y="205" width="36" height="48" fill="#fff"/>
+          </svg>
+
+          <div class="id-header" style="padding:8px 10px;">
+            <h3 style="font-size:12.5px; color:#fde047;">தமிழ்நாடு திருக்கோவில் பாதுகாப்பு கூட்டமைப்பு</h3>
+            <div style="font-size:9px; color:#fff;">Promoted by: சனாதன சேவா அறக்கட்டளை (Reg No: BKNO:IV/18/2026)</div>
+          </div>
+
+          <div class="back-body">
+            <div>
+              <div class="back-field">
+                <strong>முகவரி / Residential Address :</strong>
+                <span id="outAddress">தச்சம்பத்து, திருவேடகம், சமயநல்லூர் அருகில், மதுரை மாவட்டம் - 625234</span>
+              </div>
+
+              <div class="back-field">
+                <strong>தொடர்பு எண் / Personal Contact :</strong>
+                <span id="outMobileBack">9842222718</span>
+              </div>
+
+              <div class="emergency-box">
+                <strong>அவசர தொடர்பு எண் / Emergency Contact :</strong>
+                <span id="outEmergency">9842222718</span>
+              </div>
+
+              <div class="terms-box">
+                <h4>விதிமுறைகள் & நிபந்தனைகள் / Terms & Conditions</h4>
+                <ol>
+                  <li>இந்த அடையாள அட்டை தமிழ்நாடு திருக்கோவில் பாதுகாப்பு கூட்டமைப்பின் சொத்தாகும்.</li>
+                  <li>இதனை தவறாகப் பயன்படுத்துவது சட்டப்படி குற்றமாகும்.</li>
+                  <li>கண்டெடுத்தால் கீழ்க்கண்ட தலைமை அலுவலக முகவரியில் ஒப்படைக்கவும்.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="qr-office-row">
+              <div id="qrcode"></div>
+              <div class="office-info">
+                <strong>பதிவு அலுவலகம் / Registrar Address:</strong>
+                3/29A, Main Road, Thiruvedagam,<br>
+                Madurai - 625234, Tamil Nadu.<br>
+                <strong>Cell: 9842222718</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="id-footer">
+            சேவை • தர்மம் • ஒற்றுமை | சனாதன சேவா அறக்கட்டளை
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- VISITING CARD -->
+    <div>
+      <div style="text-align:center;"><span class="section-label">2. விசிட்டிங் கார்டு (Visiting Card)</span></div>
+      <div class="visiting-card">
+        <div class="vc-top-bar"></div>
+
+        <!-- Gopuram Illustration -->
+        <svg class="vc-gopuram" viewBox="0 0 200 260" fill="#6e0d0d">
+          <rect x="75" y="10" width="50" height="15"/>
+          <polygon points="70,25 130,25 140,55 60,55"/>
+          <polygon points="55,58 145,58 155,95 45,95"/>
+          <polygon points="40,98 160,98 170,140 30,140"/>
+          <polygon points="25,143 175,143 185,190 15,190"/>
+          <rect x="10" y="193" width="180" height="60"/>
+          <rect x="82" y="205" width="36" height="48" fill="#fff"/>
+        </svg>
+
+        <div class="vc-header">
+          <div class="emblem-circle logo-slot" style="width:54px; height:54px;">
+            <span class="emblem-om">ॐ</span>
+            <span class="emblem-sub">தி.தி.பா.கூ</span>
+          </div>
+          <div class="vc-title">
+            <h3>தமிழ்நாடு திருக்கோவில் பாதுகாப்பு கூட்டமைப்பு</h3>
+            <p>Promoted by: <span>சனாதன சேவா அறக்கட்டளை</span> | Reg No: BKNO:IV/18/2026</p>
+          </div>
+        </div>
+
+        <div class="vc-body">
+          <div class="vc-person">
+            <h2 id="vcName">KGM N. கணேசன் (KGM N. Ganesan)</h2>
+            <div class="vc-desig" id="vcPoruppu">மாவட்ட அமைப்பாளர் — மாவட்ட பொறுப்பு</div>
+            <div class="vc-dist" id="vcMavattam">மதுரை மாவட்டம் (திருவேடகம் / சமயநல்லூர்)</div>
+            <div class="vc-contact">
+              📞 Cell: <strong id="vcMobile">9842222718</strong><br>
+              📍 <span id="vcAddress">தச்சம்பத்து, திருவேடகம், சமயநல்லூர் அருகில், மதுரை - 625234</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vc-footer">
+          <span>🏛️ Reg Office: 3/29A, Main Road, Thiruvedagam, Madurai - 625234</span>
+          <span>📞 9842222718</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let qrInstance = null;
+
+  function updateCards() {
+    const idNo = document.getElementById('inIdNo').value;
+    const name = document.getElementById('inName').value;
+    const level = document.getElementById('inLevel').value;
+    const poruppu = document.getElementById('inPoruppu').value;
+    const mavattam = document.getElementById('inMavattam').value;
+    const area = document.getElementById('inArea').value;
+    const dob = document.getElementById('inDob').value;
+    const age = document.getElementById('inAge').value;
+    const blood = document.getElementById('inBlood').value;
+    const valid = document.getElementById('inValid').value;
+    const mobile = document.getElementById('inMobile').value;
+    const emergency = document.getElementById('inEmergency').value;
+    const address = document.getElementById('inAddress').value;
+
+    // Front ID updates
+    document.getElementById('outIdNo').innerText = 'ID: ' + idNo;
+    document.getElementById('outName').innerText = name;
+    document.getElementById('outLevel').innerText = level;
+    document.getElementById('outPoruppu').innerText = poruppu;
+    document.getElementById('outMavattam').innerText = 'மாவட்டம்: ' + mavattam;
+    document.getElementById('outArea').innerText = area;
+    document.getElementById('outDobAge').innerText = `${dob} (வயது: ${age})`;
+    document.getElementById('outBlood').innerText = blood;
+    document.getElementById('outMobileFront').innerText = mobile;
+    document.getElementById('outValid').innerText = valid;
+
+    // Back ID updates
+    document.getElementById('outAddress').innerText = address;
+    document.getElementById('outMobileBack').innerText = mobile;
+    document.getElementById('outEmergency').innerText = emergency;
+
+    // Visiting Card updates
+    document.getElementById('vcName').innerText = name;
+    document.getElementById('vcPoruppu').innerText = `${poruppu} — ${level.split('(')[0].trim()}`;
+    document.getElementById('vcMavattam').innerText = `${mavattam} (${area})`;
+    document.getElementById('vcMobile').innerText = mobile;
+    document.getElementById('vcAddress').innerText = address;
+
+    // Update QR Code
+    const qrContainer = document.getElementById('qrcode');
+    qrContainer.innerHTML = '';
+    const qrText = `TNTPC | ID:${idNo} | Name:${name} | Post:${poruppu} (${mavattam}) | Cell:${mobile} | Valid:${valid} | Trust Reg:BKNO:IV/18/2026`;
+    new QRCode(qrContainer, {
+      text: qrText,
+      width: 60,
+      height: 60,
+      colorDark: "#4a0606",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.L
+    });
+  }
+
+  function loadImage(event, targetId) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = document.getElementById(targetId);
+      img.src = e.target.result;
+      img.style.display = 'block';
+      document.getElementById('photoPlaceholder').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function loadSign(event, boxId) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById(boxId).innerHTML = `<img src="${e.target.result}" alt="Signature">`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function loadLogo(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.querySelectorAll('.logo-slot').forEach(slot => {
+        slot.innerHTML = `<img src="${e.target.result}" alt="Logo">`;
+      });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetForm() {
+    document.getElementById('inIdNo').value = 'TNTPC-MDU-2026-002';
+    document.getElementById('inName').value = '';
+    document.getElementById('inPoruppu').value = '';
+    document.getElementById('inArea').value = '';
+    document.getElementById('inDob').value = '';
+    document.getElementById('inAge').value = '';
+    document.getElementById('inMobile').value = '';
+    document.getElementById('inEmergency').value = '';
+    document.getElementById('inAddress').value = '';
+    document.getElementById('prevPhoto').style.display = 'none';
+    document.getElementById('photoPlaceholder').style.display = 'block';
+    document.getElementById('memSignBox').innerHTML = '';
+    updateCards();
+  }
+
+  // Initialize on load
+  window.onload = updateCards;
+</script>
+</body>
+</html>
